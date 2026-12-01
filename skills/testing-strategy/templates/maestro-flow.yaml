@@ -1,0 +1,29 @@
+# e2e/flows/<flow-name>.yaml: one critical flow per file.
+# Run: maestro test -e TEST_EMAIL=... -e TEST_PASSWORD=... e2e/flows/<flow-name>.yaml
+# appId is the DEV or STAGING bundle ID / package, never production.
+appId: com.example.app.dev
+name: Sign in and complete the core action
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "sign_in_button"
+    timeout: 15000
+- tapOn:
+    id: "email_field"
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: "password_field"
+- inputText: ${TEST_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "sign_in_button"
+- assertVisible:
+    id: "home_screen"
+# Core loop: replace with the product's main action, e.g. create an item and see it listed.
+- tapOn:
+    id: "primary_action_button"
+- assertVisible:
+    id: "primary_action_result"
+- takeScreenshot: core-loop-done

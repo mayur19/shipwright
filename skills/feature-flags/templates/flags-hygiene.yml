@@ -1,0 +1,31 @@
+# Flag hygiene: fails when a temporary flag in docs/flags.md is overdue or has
+# no owner. Runs on PRs that touch the registry and once a week.
+name: flags-hygiene
+
+on:
+  pull_request:
+    paths:
+      - docs/flags.md
+      - scripts/check_flags.py
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flags-hygiene-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Check flag registry
+        run: python3 scripts/check_flags.py docs/flags.md

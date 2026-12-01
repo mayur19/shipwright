@@ -1,0 +1,80 @@
+# fastlane/Fastfile: signing and tester uploads for iOS and Android.
+# Run with: bundle exec fastlane <platform> <lane> [key:value ...]
+# Secrets come from environment variables (see references/fastlane.md); none live here.
+# Check `fastlane action <name>` for each action's current parameters.
+
+default_platform(:ios)
+
+IOS_SCHEME = ENV.fetch("IOS_SCHEME", "App")              # native only
+IOS_PROJECT = ENV.fetch("IOS_PROJECT", "ios/App.xcodeproj") # native only
+ANDROID_PROJECT_DIR = ENV.fetch("ANDROID_PROJECT_DIR", "android")
+PLAY_TRACK = ENV.fetch("PLAY_TRACK", "internal")
+# "completed" rolls the release out on the track; use "draft" until the app has been
+# published once (Play rejects non-draft releases for never-published apps).
+PLAY_RELEASE_STATUS = ENV.fetch("PLAY_RELEASE_STATUS", "completed")
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_content: ENV.fetch("ASC_KEY_P8_BASE64"),
+    is_key_content_base64: true
+  )
+end
+
+platform :ios do
+  desc "Fetch the App Store certificate and profiles (read-only on CI)"
+  lane :signing do
+    setup_ci if is_ci
+    api_key = asc_api_key
+    match(type: "appstore", readonly: is_ci, api_key: api_key)
+  end
+
+  desc "Native only: archive and export an IPA into build/ios"
+  lane :build do
+    signing
+    build_app(
+      project: IOS_PROJECT,
+      scheme: IOS_SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/ios",
+      clean: true
+    )
+  end
+
+  desc "Upload a verified IPA to TestFlight: fastlane ios upload ipa:path/to/App.ipa"
+  lane :upload do |options|
+    ipa = options[:ipa] || UI.user_error!("Pass ipa:<path to verified .ipa>")
+    upload_to_testflight(
+      api_key: asc_api_key,
+      ipa: ipa,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+
+platform :android do
+  desc "Native only: clean and build the release App Bundle"
+  lane :build do
+    gradle(project_dir: ANDROID_PROJECT_DIR, task: "clean")
+    gradle(project_dir: ANDROID_PROJECT_DIR, task: "bundle", build_type: "Release")
+  end
+
+  desc "Upload a verified AAB to a Play testing track: fastlane android upload aab:<path> mapping:<path>"
+  lane :upload do |options|
+    aab = options[:aab] || UI.user_error!("Pass aab:<path to verified .aab>")
+    upload_to_play_store(
+      package_name: ENV.fetch("ANDROID_PACKAGE"), # e.g. com.example.app
+      track: PLAY_TRACK,
+      release_status: PLAY_RELEASE_STATUS,
+      aab: aab,
+      mapping: options[:mapping],
+      json_key_data: ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON"),
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

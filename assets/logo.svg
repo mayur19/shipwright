@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0F2A44"/>
+  <!-- sail -->
+  <path d="M262 92 L262 300 L392 300 Z" fill="#F4B942"/>
+  <path d="M244 132 L244 300 L150 300 Z" fill="#FFFFFF" opacity="0.92"/>
+  <!-- mast -->
+  <rect x="246" y="84" width="14" height="236" rx="7" fill="#FFFFFF"/>
+  <!-- hull -->
+  <path d="M104 330 H408 L366 404 Q360 414 348 414 H164 Q152 414 146 404 Z" fill="#FFFFFF"/>
+  <!-- waterline -->
+  <path d="M96 446 Q136 426 176 446 T256 446 T336 446 T416 446" fill="none" stroke="#5FB3F9" stroke-width="14" stroke-linecap="round"/>
+</svg>

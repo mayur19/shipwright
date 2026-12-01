@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID1234.com.example.app"],
+        "components": [
+          { "/": "/invite/*", "comment": "Invite links open the app" },
+          { "/": "/item/*", "comment": "Shared item links" },
+          { "/": "/privacy", "exclude": true, "comment": "Legal pages stay on the web" },
+          { "/": "/terms", "exclude": true },
+          { "/": "/delete-account", "exclude": true }
+        ]
+      }
+    ]
+  }
+}

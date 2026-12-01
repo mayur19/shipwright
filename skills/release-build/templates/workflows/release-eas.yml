@@ -1,0 +1,92 @@
+# Manually triggered release build for Expo: EAS Build (production profile) ->
+# download and verify each artifact -> EAS Submit that exact build to TestFlight /
+# the Play track set in eas.json. Credentials stay on EAS; only EXPO_TOKEN is needed,
+# stored in the protected `release` environment. Assumes the app is in app/ and
+# scripts/verify-artifact.sh is in the repo.
+name: Release build (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit SHA to build (the release candidate)
+        required: true
+        type: string
+      platform:
+        description: Which store(s)
+        required: true
+        type: choice
+        options: [all, android, ios]
+        default: all
+      version:
+        description: Expected marketing version (e.g. 1.4.2)
+        required: true
+        type: string
+      build:
+        description: Expected build number (e.g. 57). With remote versioning, use the number EAS will assign.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-submit:
+    name: EAS build, verify, submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: release
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Build on EAS (waits for completion)
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          eas build --platform "$PLATFORM" --profile production --non-interactive --json > "$RUNNER_TEMP/builds.json"
+          jq -r '.[] | "\(.platform) \(.id) \(.appVersion) (\(.appBuildVersion))"' "$RUNNER_TEMP/builds.json"
+      - name: Get bundletool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo google/bundletool --pattern 'bundletool-all-*.jar' --dir "$RUNNER_TEMP"
+          echo "BUNDLETOOL_JAR=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'bundletool-all-*.jar' | head -n 1)" >> "$GITHUB_ENV"
+      - name: Download and verify each artifact
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+          EXPECTED_BUILD: ${{ inputs.build }}
+        run: |
+          jq -c '.[]' "$RUNNER_TEMP/builds.json" | while read -r build; do
+            platform=$(jq -r '.platform' <<<"$build")
+            url=$(jq -r '.artifacts.buildUrl' <<<"$build")
+            case "$platform" in
+              ANDROID|android) file="$RUNNER_TEMP/app.aab" ;;
+              IOS|ios) file="$RUNNER_TEMP/app.ipa" ;;
+              *) echo "::error::Unknown platform $platform"; exit 1 ;;
+            esac
+            curl -fsSL -o "$file" "$url"
+            ../scripts/verify-artifact.sh "$file" --version "$EXPECTED_VERSION" --build "$EXPECTED_BUILD"
+          done
+      - name: Submit the verified builds
+        run: |
+          jq -r '.[] | "\(.platform) \(.id)"' "$RUNNER_TEMP/builds.json" | while read -r platform id; do
+            eas submit --platform "$(echo "$platform" | tr '[:upper:]' '[:lower:]')" --id "$id" --profile production --non-interactive
+          done

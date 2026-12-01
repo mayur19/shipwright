@@ -1,0 +1,40 @@
+name: Chore / tech task
+description: Maintenance, refactoring, tooling, dependencies, docs or CI work with no user-facing change.
+title: "chore: "
+labels: ["type:chore", "status:needs-triage"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: What needs doing?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why now
+      description: What goes wrong, or gets slower or riskier, if we don't do it?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checkable outcomes.
+      placeholder: |
+        - [ ] CI runs in under 10 minutes
+        - [ ] No behavior change (existing tests pass unchanged)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - app
+        - backend
+        - ci
+        - release
+        - design
+        - not sure

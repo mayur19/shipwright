@@ -1,0 +1,7 @@
+# app-ads.txt for <developer website domain>
+# Serve at https://<domain>/app-ads.txt (root of the developer website in BOTH store listings).
+# Copy each line EXACTLY from the ad network's console. Format (IAB):
+#   <ad system domain>, <your publisher/seller id>, <DIRECT|RESELLER>, <certification authority id>
+# Example shape for Google AdMob (replace the publisher id with yours from the AdMob console):
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Add one line per mediation partner, as each partner's docs instruct.

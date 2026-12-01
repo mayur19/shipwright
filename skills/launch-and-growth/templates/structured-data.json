@@ -1,0 +1,19 @@
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "<Product>",
+  "description": "<One-liner>",
+  "operatingSystem": "iOS, Android",
+  "applicationCategory": "<A Google-supported category, e.g. LifestyleApplication>",
+  "url": "https://<domain>/",
+  "image": "https://<domain>/og-image.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "installUrl": [
+    "https://apps.apple.com/app/id<APP_STORE_ID>",
+    "https://play.google.com/store/apps/details?id=<package>"
+  ]
+}

@@ -1,0 +1,69 @@
+# Fastfile: metadata-only lanes for App Store Connect and Google Play.
+# Builds and binary uploads belong to the release-build skill; these lanes only
+# sync listing text and images from the repo. Nothing here submits for review.
+#
+# Required environment (CI secrets or a local, git-ignored .env):
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH   App Store Connect API key (.p8 path)
+#   PLAY_JSON_KEY_PATH                        Play service-account JSON path
+#   IOS_BUNDLE_ID, ANDROID_PACKAGE            from .product/profile.yaml ids.*
+#
+# Verify option names with `fastlane action deliver` / `fastlane action supply`.
+#
+# Pull the live listings into the repo BEFORE the first push, so nothing in the
+# consoles is overwritten:
+#   fastlane deliver download_metadata --api_key_path <asc_api_key.json>
+#   fastlane deliver download_screenshots --api_key_path <asc_api_key.json>
+#   fastlane supply init --json_key "$PLAY_JSON_KEY_PATH" --package_name "$ANDROID_PACKAGE"
+# (the api_key JSON format is described in fastlane's App Store Connect API docs)
+
+default_platform(:ios)
+
+platform :ios do
+  private_lane :asc_auth do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH")
+    )
+  end
+
+  desc "Push App Store listing text and screenshots (no binary, no submission)"
+  lane :push_metadata do
+    asc_auth
+    deliver(
+      app_identifier: ENV.fetch("IOS_BUNDLE_ID"),
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/screenshots",
+      skip_binary_upload: true,
+      submit_for_review: false,
+      force: true # skips the local HTML preview; the PR diff is the review
+    )
+  end
+end
+
+platform :android do
+  desc "Validate the Play listing without publishing"
+  lane :check_metadata do
+    upload_to_play_store(
+      package_name: ENV.fetch("ANDROID_PACKAGE"),
+      json_key: ENV.fetch("PLAY_JSON_KEY_PATH"),
+      metadata_path: "./fastlane/metadata/android",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      validate_only: true
+    )
+  end
+
+  desc "Push Play listing text and images (no binary)"
+  lane :push_metadata do
+    upload_to_play_store(
+      package_name: ENV.fetch("ANDROID_PACKAGE"),
+      json_key: ENV.fetch("PLAY_JSON_KEY_PATH"),
+      metadata_path: "./fastlane/metadata/android",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true
+    )
+  end
+end

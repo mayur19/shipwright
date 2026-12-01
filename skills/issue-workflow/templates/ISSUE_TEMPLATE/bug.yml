@@ -1,0 +1,110 @@
+name: Bug report
+description: Something is broken or behaves differently from what it should.
+title: "bug: "
+labels: ["type:bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. One bug per issue, please. Search open issues first
+        to avoid duplicates. Never paste passwords, tokens or personal data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: One or two sentences.
+      placeholder: Tapping "Save" on the edit screen closes the app.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from opening the app.
+      placeholder: |
+        1. Sign in as a new user
+        2. Open Settings > Profile
+        3. Change the name and tap Save
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the exact error text if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - dev
+        - staging
+        - prod
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and build
+      description: From the about screen, store page or TestFlight / Play listing.
+      placeholder: 1.4.1 (58)
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - iOS
+        - Android
+        - Admin / web
+        - Backend
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: Pixel 8, Android 15 / iPhone 15, iOS 18
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - app
+        - backend
+        - ci
+        - release
+        - design
+        - not sure
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, recordings or logs
+      description: Drag files here. Paste logs as text; they will be formatted as code.
+      render: text
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria (filled during triage)
+      description: How we will know it's fixed. A tester follows these to verify.
+      placeholder: |
+        - [ ] Saving a changed name keeps the app open and shows the new name
+        - [ ] A regression test covers the save path

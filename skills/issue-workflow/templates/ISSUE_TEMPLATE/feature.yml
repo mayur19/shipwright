@@ -1,0 +1,52 @@
+name: Feature request
+description: A new capability or a change to how something works.
+title: "feat: "
+labels: ["type:feature", "status:needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has the problem, and what does it cost them today? Describe the problem, not the solution.
+      placeholder: New users don't know what to do after sign-up; many leave before adding their first item.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen? Sketches and examples welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable outcomes a tester can check, one per line.
+      placeholder: |
+        - [ ] After sign-up, an empty-state card explains the first step
+        - [ ] Tapping the card opens "Add item"
+        - [ ] All new text is localized
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does not include.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - app
+        - backend
+        - ci
+        - release
+        - design
+        - not sure
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes, links, evidence
+      description: User feedback, analytics, competitor examples, related issues.

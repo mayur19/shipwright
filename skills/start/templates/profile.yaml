@@ -34,6 +34,15 @@ ids:
   ios_bundle_id: null
   android_package: null
 
+ops:
+  crash_reporting: null   # crashlytics | sentry | ...
+  analytics: null         # firebase-analytics | posthog | ... | none
+  config_source: null     # firebase-remote-config | db-table | <vendor>
+
+release:
+  cadence: null           # e.g. "testers: on demand; prod: weekly"
+  close_issues_at: null   # verified | released
+
 monetization:
   model: null         # free | ads | iap | subscription | paid | hybrid
 

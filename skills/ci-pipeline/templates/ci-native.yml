@@ -1,0 +1,232 @@
+# Path selection happens INSIDE this workflow (the `changes` job), never with
+# workflow-level `paths:` filters: a required check that never starts stays
+# "pending" and blocks merging. `ci-ok` is the single check to require.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    # Integration branch, plus promotion branches if you use them (staging, main).
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    # Draft PRs skip all component jobs to save minutes; ci-ok then fails on purpose.
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      # Pushes and manual runs test everything; PRs test only what changed.
+      run_all: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ci == 'true' }}
+      android: ${{ steps.filter.outputs.android }}
+      ios: ${{ steps.filter.outputs.ios }}
+      firebase: ${{ steps.filter.outputs.firebase }}
+      supabase: ${{ steps.filter.outputs.supabase }}
+      server: ${{ steps.filter.outputs.server }}
+      admin: ${{ steps.filter.outputs.admin }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          # Edit these globs to match the repository layout.
+          filters: |
+            ci:
+              - '.github/workflows/**'
+            android:
+              - 'android/**'
+            ios:
+              - 'ios/**'
+            firebase:
+              - 'firebase/**'
+              - 'firestore.rules'
+              - 'storage.rules'
+              - 'firebase.json'
+            supabase:
+              - 'supabase/**'
+            server:
+              - 'server/**'
+            admin:
+              - 'admin/**'
+
+  android:
+    name: Android lint and unit tests
+    needs: changes
+    if: needs.changes.outputs.run_all == 'true' || needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+      # Use the JDK version your Android Gradle Plugin requires (see the AGP release notes).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      # Task names depend on your build variants; list them with ./gradlew tasks --all.
+      - name: Lint and unit tests
+        run: ./gradlew lintDebug testDebugUnitTest
+
+  # macOS minutes cost many times Linux minutes. This job runs only when iOS code
+  # changed (or on a manual run), never for every push.
+  ios:
+    name: iOS unit tests
+    needs: changes
+    if: needs.changes.outputs.ios == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      # Edit to your project or workspace and test scheme.
+      XCODE_PROJECT: ios/App.xcodeproj
+      SCHEME: App
+    steps:
+      - uses: actions/checkout@v7
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Test on the first available iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then
+            echo "::error::No iPhone simulator available on this runner image."
+            exit 1
+          fi
+          xcodebuild test \
+            -project "$XCODE_PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "id=$UDID" \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO
+
+  # ---- Backend: keep the ONE job matching stack.backend, delete the other two,
+  # ---- and remove the deleted jobs from ci-ok's `needs`.
+
+  firebase-rules:
+    name: Firebase rules tests
+    needs: changes
+    if: needs.changes.outputs.run_all == 'true' || needs.changes.outputs.firebase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: firebase/tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: firebase/tests/package-lock.json
+      # The Firestore emulator needs a Java runtime; check the minimum on the Emulator Suite docs.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      # demo- project IDs are emulator-only: tests can never touch a real project.
+      - run: npx firebase-tools emulators:exec --only firestore --project demo-test "node --test"
+
+  supabase-db:
+    name: Supabase RLS and database tests
+    needs: changes
+    if: needs.changes.outputs.run_all == 'true' || needs.changes.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
+
+  server:
+    name: Server (custom backend)
+    needs: changes
+    if: needs.changes.outputs.run_all == 'true' || needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      # Example for a Node/TypeScript server. Swap setup + commands for your server's language.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: server/.nvmrc
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  # ---- Admin dashboard: delete this job if stack.admin is none.
+  admin:
+    name: Admin (Next.js)
+    needs: changes
+    if: needs.changes.outputs.run_all == 'true' || needs.changes.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: admin/.nvmrc
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test --if-present
+      # Build with placeholder public config only; never real secrets on PRs.
+      - run: npm run build
+
+  # The ONE required check. Keep its name stable: branch protection refers to it.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [changes, android, ios, firebase-rules, supabase-db, server, admin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on draft pull requests
+        if: github.event.pull_request.draft == true
+        run: |
+          echo "::error::This PR is a draft, so CI did not run. Mark it 'Ready for review' to run CI."
+          exit 1
+      - name: Check every job passed or was skipped as unaffected
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::Failed or cancelled jobs: $bad"
+            exit 1
+          fi
+          if [ "$(echo "$NEEDS" | jq -r '.changes.result')" != "success" ]; then
+            echo "::error::The changes job did not succeed, so nothing was tested."
+            exit 1
+          fi

@@ -1,0 +1,18 @@
+{
+  "name": "release-branches-promoter-only",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": "__PROMOTER_ACTORS__",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/staging", "refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "update",
+      "parameters": { "update_allows_fetch_and_merge": false }
+    }
+  ]
+}

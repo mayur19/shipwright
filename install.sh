@@ -109,7 +109,9 @@ for t in "${TOOLS[@]}"; do
   # Codex and Antigravity share .agents/skills at project scope; do it once.
   if [[ "$DONE_DIRS" == *"|$dest|"* ]]; then continue; fi
   DONE_DIRS="$DONE_DIRS|$dest|"
-  echo "$t ($SCOPE) -> $dest"
+  label="$t"
+  [[ "$dest" == *"/.agents/skills" && "$SCOPE" == "project" ]] && label="codex + antigravity"
+  echo "$label ($SCOPE) -> $dest"
   if [[ $UNINSTALL -eq 1 ]]; then uninstall_from "$dest"; else install_into "$dest"; fi
 done
 

@@ -33,7 +33,7 @@ and writes its results back. Commit this folder; it is the project's memory.
 |---|---|---|
 | `schema` | `1` | `start` |
 | `product.name`, `product.slug`, `product.one_liner` | string | `start` |
-| `product.platforms` | list of `ios`, `android`, `web-admin` | `start`, `stack-advisor` |
+| `product.platforms` | list of `ios`, `android`, `web-admin` | `start`, `stack-advisor`, `admin-dashboard` |
 | `product.markets` | list of ISO country codes or `global` | `market-research` |
 | `team.mode` | `solo`, `team` | `start` |
 | `team.size` | integer | `start` |
@@ -50,6 +50,11 @@ and writes its results back. Commit this folder; it is the project's memory.
 | `environments` | list, e.g. `[dev, prod]` or `[dev, staging, prod]` | `environments` |
 | `ids.ios_bundle_id`, `ids.android_package` | reverse-DNS string | `environments` |
 | `ids.repo` | `owner/name` | `git-strategy` |
+| `ops.crash_reporting` | `crashlytics`, `sentry`, or another tool name | `observability` |
+| `ops.analytics` | `firebase-analytics`, `posthog`, or another tool name, or `none` | `observability` |
+| `ops.config_source` | `firebase-remote-config`, `db-table`, or a vendor name | `feature-flags` |
+| `release.cadence` | free text, e.g. `testers: on demand; prod: weekly` | `release-flow` |
+| `release.close_issues_at` | `verified`, `released` | `release-flow` |
 | `monetization.model` | `free`, `ads`, `iap`, `subscription`, `paid`, `hybrid` | `validate-idea` |
 | `phases.*` | see above | the skill of that phase |
 
@@ -72,6 +77,22 @@ and writes its results back. Commit this folder; it is the project's memory.
 
 Phases may run out of order when the user asks. `next` recommends the earliest
 phase that is not `done` or `skipped`, and says when a prerequisite is missing.
+
+## Files in the user's repo (outside `.product/`)
+
+Skills put working files where the product's code lives, so they're versioned and reviewed like code:
+
+| Path | Written by |
+|---|---|
+| `AGENTS.md`, `CLAUDE.md`, `README.md` | `scaffold-project` |
+| `.github/workflows/`, `.github/rulesets/`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | `ci-pipeline`, `git-strategy`, `issue-workflow` |
+| `scripts/` (apply-rulesets, promote, check-coverage, labels) | `git-strategy`, `scaffold-project`, `issue-workflow` |
+| `docs/testing.md` | `testing-strategy` |
+| `docs/release-build.md` (where signing secrets live; never the values) | `release-build` |
+| `docs/tracking-plan.md` | `observability` |
+| `docs/flags.md` | `feature-flags` |
+| `docs/legal/` | `compliance` |
+| `store/` (listing metadata, privacy declarations, review notes) | `store-submission` |
 
 ## `status.md` format
 

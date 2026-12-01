@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PLIST-1.0.dtd">
+<!--
+  Export options for an App Store / TestFlight IPA.
+  - method: app-store-connect (Xcode versions before 15.3 used app-store).
+  - destination: export writes an IPA you can verify before upload; upload sends it
+    straight to App Store Connect during export.
+  - signingStyle automatic + teamID suits Xcode automatic signing. With fastlane match,
+    use signingStyle manual and add a provisioningProfiles dict mapping each bundle ID
+    to its "match AppStore <bundle id>" profile name.
+  Check `xcodebuild -help` for the keys your Xcode supports.
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>teamID</key>
+	<string>YOUR_TEAM_ID</string>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

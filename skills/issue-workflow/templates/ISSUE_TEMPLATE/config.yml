@@ -1,0 +1,7 @@
+# Issue template chooser settings.
+# Set to true only if you want to allow issues that skip the forms.
+blank_issues_enabled: false
+contact_links:
+  - name: Support / account help
+    url: https://example.com/support
+    about: For help with your account or a purchase, contact support instead of filing an issue. Replace or remove this link.

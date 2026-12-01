@@ -1,0 +1,39 @@
+# .github/dependabot.yml: weekly, grouped update PRs.
+# Keep the github-actions entry; keep the ecosystem(s) for your stack and delete the rest.
+# Check the Dependabot docs for supported ecosystem names and directory layout.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # Flutter / Dart
+  - package-ecosystem: pub
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      pub:
+        patterns: ['*']
+
+  # Expo app, Next.js admin, Node server, Firebase tests (one entry per folder)
+  - package-ecosystem: npm
+    directory: /admin
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+
+  # Native Android
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns: ['*']
