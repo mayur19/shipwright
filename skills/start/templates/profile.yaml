@@ -1,0 +1,52 @@
+# .product/profile.yaml: Shipwright project state.
+# Skills read and update this file. null means "not decided yet".
+schema: 1
+
+product:
+  name: null
+  slug: null
+  one_liner: null
+  platforms: [ios, android]
+  markets: null
+
+team:
+  mode: null          # solo | team
+  size: null
+  skills: []          # e.g. [typescript, dart, swift, kotlin]
+
+stack:
+  mobile: null        # flutter | expo | native
+  backend: null       # firebase | supabase | custom
+  admin: null         # nextjs | none
+  ci: null            # github-actions
+
+workflow:
+  branching: null           # trunk | promotion
+  require_pr: null          # true | false
+  required_approvals: null  # 0, 1, 2...
+  ai_review: null           # none | claude | codex | both
+  issue_tracker: null       # github | none
+
+environments: null    # e.g. [dev, prod] or [dev, staging, prod]
+
+ids:
+  repo: null                # owner/name
+  ios_bundle_id: null
+  android_package: null
+
+monetization:
+  model: null         # free | ads | iap | subscription | paid | hybrid
+
+phases:
+  discover: todo
+  validate: todo
+  stack: todo
+  foundation: todo
+  source-control: todo
+  quality: todo
+  release: todo
+  distribution: todo
+  operate: todo
+  admin: todo
+  monetize: todo
+  grow: todo

@@ -1,0 +1,12 @@
+{
+  "name": "shipwright",
+  "description": "Shipwright: idea-to-store product engineering skills for iOS and Android apps.",
+  "owner": { "name": "mayur19", "url": "https://github.com/mayur19" },
+  "plugins": [
+    {
+      "name": "shipwright",
+      "source": "./",
+      "description": "Product engineering skills for mobile apps, from idea research to store launch and operations."
+    }
+  ]
+}

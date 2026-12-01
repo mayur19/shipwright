@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shipwright",
+  "version": "0.1.0",
+  "description": "Product engineering skills for mobile apps: idea research, stack choice, repo and CI setup, release flow, store submission, operations and growth, done by your agent.",
+  "author": { "name": "mayur19", "url": "https://github.com/mayur19" },
+  "homepage": "https://github.com/mayur19/shipwright",
+  "repository": "https://github.com/mayur19/shipwright",
+  "license": "MIT",
+  "keywords": ["mobile", "ios", "android", "ci-cd", "release", "app-store", "play-store", "startup", "product-engineering"]
+}
