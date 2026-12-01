@@ -8,12 +8,22 @@ Templates (in `templates/workflows/`):
 
 ## Design rules (keep them when adapting)
 
-- **Manual trigger only** (`workflow_dispatch`) with the tag or commit to build as
-  an input. Uploads never happen on every push.
+- **Manual trigger only** (`workflow_dispatch`), dispatched **from the release
+  tag** ("Use workflow from" → the tag, or `gh workflow run <file> --ref v1.4.2 ...`).
+  The workflow builds exactly that commit (`github.sha`). There is deliberately
+  no free-text "ref to build" input: one would let anyone who can trigger the
+  workflow sign and upload an arbitrary branch with the release secrets.
+- **A `guard` job runs first, with no secrets,** and fails unless `github.ref`
+  matches the allowed release refs (release tags and the release branch; edit
+  `ALLOWED` to match `workflow.md`). Every secret-bearing job `needs: guard`.
 - **A protected environment** (e.g. `release`) holds every signing secret. In the
-  repository settings, add required reviewers to it if the user wants a second
-  pair of eyes, or restrict it to the release tags/branches. Jobs without
+  repository settings, **restrict its deployment branches and tags** to the same
+  release refs (defence in depth for the guard), and add required reviewers only
+  if the user wants a second pair of eyes. Ask; don't impose it. Jobs without
   `environment: release` can't read those secrets.
+- **Third-party code runs next to the secrets** (`npm ci`, Gradle plugins, CocoaPods).
+  Pin lockfiles and keep dependency updates reviewed. For JS, consider
+  `npm ci --ignore-scripts` if the app doesn't need install scripts.
 - **Least privilege:** `permissions: contents: read`. Nothing in these workflows
   needs to write to the repo.
 - **Secrets are decoded into `$RUNNER_TEMP`** and never echoed. GitHub masks secret

@@ -5,13 +5,10 @@
 # scripts/verify-artifact.sh is in the repo.
 name: Release build (EAS)
 
+# Dispatch it from the release tag ('Use workflow from' -> tag), never a feature branch.
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: Tag or commit SHA to build (the release candidate)
-        required: true
-        type: string
       platform:
         description: Which store(s)
         required: true
@@ -35,10 +32,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs with no secrets. Release jobs only start if the run was dispatched from an
+  # allowed ref, so nobody can sign and upload an arbitrary branch or commit.
+  # Defence in depth: also restrict the `release` environment's deployment
+  # branches/tags to the same refs in the repository settings.
+  guard:
+    name: Allowed release ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the dispatched ref
+        env:
+          REF: ${{ github.ref }}
+          # Edit to match workflow.md: release tags, plus the release branch.
+          ALLOWED: '^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$|^refs/heads/main$'
+        run: |
+          if [[ "$REF" =~ $ALLOWED ]]; then
+            echo "Building $REF at ${GITHUB_SHA}"
+          else
+            echo "::error::Release builds may only run from a release tag or the release branch, not $REF. Pick the tag in 'Use workflow from'."
+            exit 1
+          fi
+
   build-and-submit:
     name: EAS build, verify, submit
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    needs: guard
     environment: release
     defaults:
       run:
@@ -46,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: app/.nvmrc
