@@ -11,20 +11,20 @@ byte-for-byte the commit that ships, and the branches never diverge.
 git fetch origin
 # 1. integration head is green
 gh run list --branch dev --workflow CI --limit 1
-# 2. staging can fast-forward (no commits on staging that dev lacks)
-git merge-base --is-ancestor origin/staging origin/dev && echo "ff ok"
-# 3. move staging (after the user confirms the push)
-git push origin origin/dev:refs/heads/staging
+# 2. move staging (the script checks fast-forward + ci-ok on the exact SHA,
+#    shows what ships, and pushes). Ask the user first, then pass --yes.
+scripts/promote.sh dev staging --yes
 ```
 
-Pushing `origin/dev:refs/heads/staging` without `--force` succeeds only if it is a
-fast-forward, so it can't silently rewrite staging. If step 2 fails, someone
-committed to staging directly: stop and ask how to reconcile (usually merge the
-stray commit back into dev through a PR first).
+`scripts/promote.sh` (installed by `git-strategy`) never force-pushes: it refuses
+if `staging` is not an ancestor of `dev`. If it refuses, someone committed to
+staging directly: stop and ask how to reconcile (usually land the stray commit on
+dev through a PR first). If the script is missing, install it from the
+`git-strategy` skill's `templates/promote.sh` rather than pushing by hand.
 
-If branch rules block direct pushes to `staging`/`main` for everyone, the user
-either allows the release manager to bypass for fast-forwards or uses a PR with a
-fast-forward-compatible merge. Ask; don't change protection yourself.
+If branch rules block your account from pushing to `staging`/`main` (the user
+chose promoter-only pushes and you aren't the promoter), the promoter runs the
+script. Ask; don't change protection yourself.
 
 ## Tag and pre-release
 
@@ -42,14 +42,13 @@ release-notes template so testers get a readable "What's new".
 ## Promote to production
 
 ```bash
-git fetch origin
-git merge-base --is-ancestor origin/main origin/staging && echo "ff ok"
-git push origin origin/staging:refs/heads/main      # after the user confirms
-gh release create "v1.4.2" --target "$(git rev-parse origin/staging)" \
+scripts/promote.sh staging main --yes      # after the user confirms
+gh release create "v1.4.2" --target "$(git rev-parse origin/main)" \
   --notes-file release-notes.md --title "1.4.2"
 ```
 
-Promote `main` only to a commit that passed QA as a candidate. If `dev` moved on
+Promote `main` only to a commit that was cut as a candidate (and passed QA, if
+the QA gate in `workflow.md` is on). If `dev` moved on
 since the cut, that's fine: `main` takes the staging commit, not dev's head.
 
 ## CI on promoted commits
@@ -65,4 +64,4 @@ before promoting.
 |---|---|
 | Whenever a batch is ready (e.g. twice a week) | cut a candidate, tester builds, QA |
 | Fixed weekday (e.g. weekly) | promote the latest fully verified candidate to production |
-| Same day as any production hotfix | sync `main` back into `dev` |
+| Production hotfix | fix PR into `dev`, then expedited promotion ([hotfix.md](hotfix.md)) |

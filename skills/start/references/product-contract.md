@@ -16,7 +16,7 @@ and writes its results back. Commit this folder; it is the project's memory.
   workflow.md       # branching, review policy, environments, release cadence
   status.md         # human log: what was done, what's next, open questions
   decisions/        # ADRs: NNNN-short-title.md
-  runbooks/         # incident and launch-day runbooks (written by operate skills)
+  runbooks/         # incident, monitoring, admin-access and launch-day runbooks
 ```
 
 ## `profile.yaml` schema (version 1)
@@ -27,6 +27,10 @@ and writes its results back. Commit this folder; it is the project's memory.
   user or routes to the skill that decides it.
 - Skills update only the keys they own (table below) and preserve everything else,
   including comments and key order.
+- Exception: `start` may pre-fill `stack.*` and `ids.repo` with values it *detected
+  in existing code and the user confirmed*, and may mark phases `skipped`/`done`
+  for a project that is already past them. Those phases' owner skills may revise
+  the values later.
 - `phases.<phase>` is one of `todo`, `in-progress`, `done`, `skipped`.
 
 | Key | Allowed values | Owner skill |
@@ -69,11 +73,17 @@ and writes its results back. Commit this folder; it is the project's memory.
 | `source-control` | `git-strategy`, `issue-workflow` | branch rules applied as the user chose |
 | `quality` | `testing-strategy`, `ci-pipeline` | CI runs tests on every PR or push |
 | `release` | `release-flow`, `release-build` | a signed build reached TestFlight and Play internal testing |
+| `operate` | `observability`, `feature-flags`, `incident-runbook` | crashes reported, kill switch and forced-update gate work, runbook exists |
+| `monetize` | `monetization`, `compliance` | purchases verified server-side (if any); data inventory done; legal pages live |
 | `distribution` | `store-submission` | both store listings submitted for review |
-| `operate` | `observability`, `feature-flags`, `incident-runbook` | crashes reported, kill switch works, runbook exists |
 | `admin` | `admin-dashboard` | optional; console deployed or phase `skipped` |
-| `monetize` | `monetization`, `compliance` | purchases verified server-side; legal pages live |
 | `grow` | `launch-and-growth` | landing page live, launch checklist done |
+
+Why this order: store review needs the legal pages, the data inventory and (for
+paid apps) working purchases from `monetize`. The forced-update gate and crash
+reporting from `operate` must ship in the **first** store build, or old installs
+can never be forced to update and early crashes go unseen. `release` comes first
+because both of those are tested on TestFlight and Play internal builds.
 
 Phases may run out of order when the user asks. `next` recommends the earliest
 phase that is not `done` or `skipped`, and says when a prerequisite is missing.
@@ -87,12 +97,22 @@ Skills put working files where the product's code lives, so they're versioned an
 | `AGENTS.md`, `CLAUDE.md`, `README.md` | `scaffold-project` |
 | `.github/workflows/`, `.github/rulesets/`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | `ci-pipeline`, `git-strategy`, `issue-workflow` |
 | `scripts/` (apply-rulesets, promote, check-coverage, labels) | `git-strategy`, `scaffold-project`, `issue-workflow` |
+| `.github/workflows/release-*.yml` | `release-build` |
+| `.github/workflows/flags-hygiene.yml`, `scripts/check_flags.py` | `feature-flags` |
 | `docs/testing.md` | `testing-strategy` |
+| `docs/release-checklist.md` | `release-flow` |
 | `docs/release-build.md` (where signing secrets live; never the values) | `release-build` |
 | `docs/tracking-plan.md` | `observability` |
 | `docs/flags.md` | `feature-flags` |
-| `docs/legal/` | `compliance` |
-| `store/` (listing metadata, privacy declarations, review notes) | `store-submission` |
+| `docs/monetization.md` | `monetization` |
+| `docs/legal/` (incl. `data-inventory.md`: the single SDK and data inventory) | `compliance` |
+| `docs/growth/` | `launch-and-growth` |
+| `store/` (listing metadata, review notes; privacy answers are derived from `docs/legal/data-inventory.md`) | `store-submission` |
+
+Shared files have one owner. Others append a section and never overwrite it:
+`.product/runbooks/launch-day.md` is owned by `incident-runbook`;
+`docs/legal/data-inventory.md` by `compliance`; the forced-update gate
+(`ios_`/`android_min_supported_build`, `ios_`/`android_latest_build`) by `feature-flags`.
 
 ## `status.md` format
 

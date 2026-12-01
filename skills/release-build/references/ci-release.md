@@ -14,8 +14,12 @@ Templates (in `templates/workflows/`):
   no free-text "ref to build" input: one would let anyone who can trigger the
   workflow sign and upload an arbitrary branch with the release secrets.
 - **A `guard` job runs first, with no secrets,** and fails unless `github.ref`
-  matches the allowed release refs (release tags and the release branch; edit
-  `ALLOWED` to match `workflow.md`). Every secret-bearing job `needs: guard`.
+  matches the allowed release refs. The template allows production tags
+  (`v1.4.2`), RC tags as `release-flow` names them (`v1.4.2-rc57`), `main`, and
+  `staging` for the promotion model:
+  `^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?(\+[0-9]+)?$|^refs/heads/(main|staging)$`.
+  Drop `staging` on trunk, keep both anchors, and edit it if `workflow.md` uses
+  another tag format. Every secret-bearing job `needs: guard`.
 - **A protected environment** (e.g. `release`) holds every signing secret. In the
   repository settings, **restrict its deployment branches and tags** to the same
   release refs (defence in depth for the guard), and add required reviewers only

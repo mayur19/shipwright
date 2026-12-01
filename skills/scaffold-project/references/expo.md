@@ -17,6 +17,8 @@ npx create-expo-app@latest app --template default
 The `default` template includes TypeScript and Expo Router (file-based navigation).
 Use it. `blank-typescript` is the fallback if the user wants to choose navigation
 themselves. Use one package manager (npm, pnpm, yarn or bun) and commit its lockfile.
+Write the Node major you develop on to `.nvmrc` in the app folder
+(`node --version | sed 's/^v//; s/\..*//' > app/.nvmrc`); CI reads it.
 
 Install native-aware packages with `npx expo install <pkg>` rather than plain
 `npm install`; it picks versions that match the SDK.

@@ -5,27 +5,25 @@ Both stores ask you to declare what data the app collects. The answer covers
 compare the declarations against network traffic, the privacy manifests and the
 SDKs they detect. A mismatch is a rejection now or a removal later.
 
-## 1. Build the SDK inventory
+## 1. Read the data inventory (owned by `compliance`)
+
+The single source of truth is `docs/legal/data-inventory.md`, written by the
+`compliance` skill: every SDK, the data it collects, purpose, linked, tracking,
+shared, retention, each with a cited source. Don't keep a second inventory under
+`store/`; two lists drift, and the store answers end up matching neither.
+
+Before filling any form, check it's current:
 
 1. List shipped dependencies from the lockfile(s), not from memory:
    - Flutter: `pubspec.lock` (plus iOS `Podfile.lock` / Swift packages and Android Gradle dependencies pulled in by plugins)
    - Expo / React Native: `package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`, plus `ios/Podfile.lock` after prebuild
    - Native: `Package.resolved` / `Podfile.lock` and the Gradle dependency tree (`./gradlew :app:dependencies`)
-2. Skip build-only and test-only tools. Keep anything that runs in the app.
-3. For each runtime SDK, open **its own** privacy / data-disclosure page (most
-   large SDKs publish a "Data safety" or "App Privacy" guide) and record, with
-   the URL and date:
-   - data types collected (device IDs, advertising ID, IP-derived location, crash
-     logs, diagnostics, usage/interaction, purchase history, contact info, ...)
-   - purpose (app functionality, analytics, advertising, fraud prevention, personalization)
-   - linked to the user's identity or not
-   - used for **tracking** (combining with other companies' data for ads, or sharing with data brokers)
-   - optional or required, and whether it can be turned off (consent)
-   - whether data is encrypted in transit
-4. Add your own collection: account fields, user content, purchases, analytics
-   events and user properties (from the `observability` tracking plan), support email.
-5. Write it to `store/sdk-inventory.md`. Re-run this whenever a dependency is
-   added or upgraded: an SDK update can change what it collects.
+2. Skip build-only and test-only tools. Every runtime SDK must have a row in the
+   inventory, with its data types, purpose, linked/tracking, and the SDK's own
+   privacy page URL and date.
+3. If the inventory is missing or a row is missing, run `compliance`'s inventory
+   step and come back. An SDK update can change what it collects, so re-check on
+   every dependency upgrade.
 
 Typical surprises: ads SDKs collect the advertising ID and coarse location and are
 usually "tracking"; crash SDKs collect diagnostics and device IDs; analytics SDKs

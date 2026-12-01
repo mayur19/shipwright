@@ -8,8 +8,10 @@
 #   restore-drill.sh cleanup-firestore --target-project ID [--yes]
 #
 # Firestore: exports the source (default) database to the bucket, creates a
-#   separate database "restore-drill" in the target project, imports into it
-#   and prints document counts to compare in the console. Exports bill as reads.
+#   separate database "restore-drill" in the target project and imports into it.
+#   It does not count documents: it tells you to compare counts for key
+#   collections (and open a few known documents) in the console yourself.
+#   Exports bill as reads.
 # Postgres: pg_dump (custom format) from the URL in $SOURCE env var, pg_restore
 #   into the URL in $TARGET env var (a scratch database), then compares exact
 #   row counts for every table in the public schema.
@@ -163,7 +165,7 @@ main() {
     firestore) firestore_drill "$@" ;;
     cleanup-firestore) cleanup_firestore "$@" ;;
     postgres) postgres_drill "$@" ;;
-    -h|--help) sed -n '2,20p' "$0" ;;
+    -h|--help) sed -n '2,21p' "$0" ;;
     *) die "unknown mode: $mode" ;;
   esac
 }

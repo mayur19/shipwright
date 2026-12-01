@@ -8,11 +8,13 @@
 #   rc-contents.sh v1.4.1 origin/main "QA steps"
 #
 # Finds PR numbers from squash-merge subjects "... (#123)" and merge commits
-# "Merge pull request #123 ...". Needs: git, gh (authenticated), jq.
+# "Merge pull request #123 ...". Linked issues are GitHub's closing references
+# plus any "Refs/Closes/Fixes/Resolves #N" in the PR body (any case), de-duplicated.
+# Needs: git, gh (authenticated), jq.
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  sed -n '2,12p' "$0" >&2
+  sed -n '2,14p' "$0" >&2
   exit 2
 fi
 
@@ -54,7 +56,11 @@ while read -r pr; do
     continue
   fi
   title=$(jq -r '.title | gsub("\\|"; "/")' <<<"$json")
-  issues=$(jq -r '[.closingIssuesReferences[]?.number | "#\(.)"] | join(" ")' <<<"$json")
+  issues=$(jq -r '
+    [ (.closingIssuesReferences[]?.number),
+      ((.body // "")
+        | [scan("(?i)\\b(?:refs|closes|fixes|resolves):?\\s*#([0-9]+)")[0] | tonumber][]) ]
+    | unique | map("#\(.)") | join(" ")' <<<"$json")
   if jq -r '.body // ""' <<<"$json" | grep -qiE "$qa_regex"; then
     qa="yes"
   else

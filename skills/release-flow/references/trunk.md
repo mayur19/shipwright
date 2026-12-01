@@ -5,8 +5,9 @@ Everything merges to `main`. Releases are **tags** on `main` commits, not branch
 ## Cut a candidate
 
 1. Confirm CI is green on the chosen `main` commit (usually the head).
-2. Bump version + build via a PR (see [versioning.md](versioning.md)); the merge
-   commit of that PR is the candidate.
+2. Bump version + build (see [versioning.md](versioning.md)): via a PR if
+   `workflow.require_pr` is true, otherwise a confirmed direct commit to `main`.
+   That commit is the candidate.
 3. Tag and pre-release it:
 
    ```bash
@@ -38,6 +39,6 @@ production gets what was tested.
 
 ## Hotfixes on trunk
 
-If `main` has moved on with unreleased work, create a short-lived `release/1.4.x`
-branch from the production tag, fix there via PR, tag `v1.4.3` from that branch,
-then cherry-pick or merge the fix into `main` the same day. See [hotfix.md](hotfix.md).
+A fix PR into `main`, then a patch tag (`v1.4.3`) on the merged commit. Work on
+`main` since the production tag is either behind flags or reverted first, so the
+patch release ships only the fix. See [hotfix.md](hotfix.md).

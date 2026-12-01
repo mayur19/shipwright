@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create or update the issue label set (type, priority, area, status).
+# Create or update the issue label set (type, priority, area, status, flaky-test).
 # Safe to re-run: `gh label create --force` updates existing labels. Never deletes.
 #
 # Usage: scripts/create-labels.sh --repo OWNER/NAME [--area NAME]... [--dry-run]
@@ -36,6 +36,7 @@ labels=(
   "p1|d93f0b|High: major feature broken or blocks a release"
   "p2|fbca04|Normal: fix in the next few releases"
   "p3|e4e669|Low: nice to have, polish"
+  "flaky-test|f9d0c4|A test that passes and fails on the same code; fix or quarantine it"
   "status:needs-triage|ededed|New; needs priority, area and acceptance criteria"
   "status:ready|0052cc|Triaged with acceptance criteria; can be picked up"
   "status:in-progress|1d76db|Someone (or an agent) is working on it"

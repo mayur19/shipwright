@@ -21,7 +21,7 @@ issue and says how a tester can check it.
 - Writes: `.github/ISSUE_TEMPLATE/{bug,feature,chore}.yml`,
   `.github/ISSUE_TEMPLATE/config.yml`, `.github/pull_request_template.md`,
   `scripts/create-labels.sh`, the **Issue tracking** section of `.product/workflow.md`,
-  a "do not keep bug lists in markdown" rule in `AGENTS.md`.
+  and (only if the user requires an issue per PR) an issues-first rule in `AGENTS.md`.
 - Owns keys: `workflow.issue_tracker`, `phases.source-control` (shared with
   `git-strategy`; set `done` when both have run).
 
@@ -44,6 +44,9 @@ issue and says how a tester can check it.
    **yes** for teams, a simple Todo / In progress / In review / Done board]
 4. **Blank issues allowed?** [**no**: forms make reporters give reproduction steps
    and acceptance criteria]
+5. **Require an issue for every PR?** [**yes** for teams: every change has an
+   owner, acceptance criteria and a place to record QA. **Optional** for solo: an
+   issue for every one-line fix is ceremony; still file bugs and findings as issues]
 
 ## Steps
 
@@ -69,12 +72,15 @@ issue and says how a tester can check it.
 4. **Board (if yes).** Follow [references/board.md](references/board.md):
    `gh project create`, link it to the repo, add a Status field. Keep it to four
    columns; boards with ten columns go stale.
-5. **Rule in `AGENTS.md`:** "Findings, bugs and ideas become GitHub issues (with
-   acceptance criteria), never markdown bug lists or TODO files. Work that isn't
-   in an issue doesn't get a PR." Explain to the user why: a list in a file has
-   no owner, no status, no link to the fix and no verification.
-6. **Write the Issue tracking section** of `.product/workflow.md`: tracker, label
-   scheme, triage rule (who sets priority and when), the board URL if any, and
+5. **Rule in `AGENTS.md` (only if the user requires an issue for every PR):**
+   "Findings, bugs and ideas become GitHub issues (with acceptance criteria),
+   never markdown bug lists or TODO files. Work that isn't in an issue doesn't get
+   a PR. Only `status:ready` issues are picked up." Explain to the user why: a
+   list in a file has no owner, no status, no link to the fix and no verification.
+   If issues are optional, skip the rule and record "issue per PR: optional".
+6. **Write the Issue tracking section** of `.product/workflow.md`: tracker,
+   whether every PR needs an issue, label scheme, triage rule (who sets priority
+   and when; the `status:ready` pick-up rule only if issues are required), the board URL if any, and
    how issues close (merged PR with `Refs` → verified → closed; see
    [references/writing-issues.md](references/writing-issues.md)).
 7. **Seed the backlog** (after confirmation): offer to turn the MVP "Must" list in
@@ -93,10 +99,11 @@ issue and says how a tester can check it.
 ## Done when
 
 - The "New issue" page on GitHub shows the three forms (and no blank option if declined).
-- `gh label list --repo <owner/name>` shows the type, priority, area and status labels.
+- `gh label list --repo <owner/name>` shows the type, priority, area, status and
+  `flaky-test` labels.
 - A test PR body is pre-filled with the template.
-- `AGENTS.md` has the "issues, not markdown lists" rule; `workflow.md` has the
-  Issue tracking section.
+- `workflow.md` has the Issue tracking section with the issue-per-PR answer; if
+  the answer was yes, `AGENTS.md` has the issues-first rule.
 
 ## Record
 
@@ -107,5 +114,5 @@ issue and says how a tester can check it.
 
 ## Next
 
-`testing-strategy` and `ci-pipeline` (quality phase). For day-to-day work on an
-issue, use `work-item`.
+`git-strategy` if it hasn't run; otherwise `testing-strategy`, then
+`ci-pipeline` (quality phase). For day-to-day work on an issue, use `work-item`.

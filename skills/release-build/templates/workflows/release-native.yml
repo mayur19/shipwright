@@ -43,8 +43,10 @@ jobs:
       - name: Check the dispatched ref
         env:
           REF: ${{ github.ref }}
-          # Edit to match workflow.md: release tags, plus the release branch.
-          ALLOWED: '^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$|^refs/heads/main$'
+          # Edit to match workflow.md. Allowed: production tags (v1.4.2), RC tags as
+          # release-flow names them (v1.4.2-rc57), main, and staging (promotion model;
+          # remove `|staging` on trunk). Keep the ^...$ anchors.
+          ALLOWED: '^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?(\+[0-9]+)?$|^refs/heads/(main|staging)$'
         run: |
           if [[ "$REF" =~ $ALLOWED ]]; then
             echo "Building $REF at ${GITHUB_SHA}"

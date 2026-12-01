@@ -9,18 +9,28 @@ metadata:
 
 # Next
 
-The router. Works out the next useful step from the project memory and hands off to
-the right skill, so the user never has to remember the order.
+The router. It works out the next useful step from the project memory and hands
+off to the right skill, so the user never has to remember the order.
 
 ## Reads / writes
 
 - Reads: `.product/profile.yaml`, `.product/status.md`, the repo itself.
 - Writes: `phases.*` only when it finds a phase marked wrongly (after confirming),
-  plus a `status.md` entry.
+  plus a `status.md` entry when something changed.
 
 ## Before you start
 
 If `.product/profile.yaml` is missing, run the `start` skill instead.
+
+## Ask the user
+
+Usually nothing. Ask only when:
+
+- **They asked for a specific phase** that skips unfinished prerequisites:
+  "`<phase>` normally needs `<prereq>` first. Do it anyway, or do `<prereq>` first?"
+  [recommend: prerequisites first, unless the user has a reason]
+- **A phase marked `done` is missing its evidence** (step 2): "Reset `<phase>` to
+  in-progress?" [recommend: yes]
 
 ## Steps
 
@@ -30,31 +40,34 @@ If `.product/profile.yaml` is missing, run the `start` skill instead.
    | Phase | Evidence it is really done |
    |---|---|
    | `discover` | `.product/brief.md` exists with a sources section |
-   | `validate` | `.product/validation.md` has a go/no-go line |
+   | `validate` | `.product/validation.md` has a decision line |
    | `stack` | `stack.mobile` and `stack.backend` set; `.product/stack.md` exists |
    | `foundation` | app source tree exists; `environments` is set |
    | `source-control` | `git remote -v` shows a remote; `workflow.branching` set |
    | `quality` | a CI workflow file exists in `.github/workflows/` |
-   | `release` | release workflow or build scripts exist; `status.md` shows a build reached TestFlight / Play internal testing |
+   | `release` | `status.md` shows a build reached TestFlight / Play internal testing |
+   | `operate` | crash reporting SDK in dependencies; `ops.config_source` set; `.product/runbooks/` exists |
+   | `monetize` | `docs/legal/data-inventory.md` exists; legal page URLs recorded; purchase/ads SDK present if `monetization.model` needs one |
    | `distribution` | `status.md` records both store submissions |
-   | `operate` | crash reporting SDK in dependencies; `.product/runbooks/` exists |
-   | `monetize` | purchase or ads SDK present if `monetization.model` needs one; legal page URLs recorded |
+   | `admin` | `admin/` exists and a deployed URL is recorded in `status.md` |
    | `grow` | landing page URL recorded in `status.md` |
 
-   If evidence is missing, tell the user what's missing and offer to reset that
-   phase to `in-progress`. Don't reset without a yes.
+   Ask before resetting anything (see Ask the user).
 3. **Pick the next phase:** the first phase in contract order that is `todo` or
    `in-progress`. Skip `admin` if `web-admin` is not in `product.platforms`.
-   If the user asked for something specific, do that instead and say which
-   earlier phases it would normally depend on.
+   If the user asked for something specific, do that instead.
 4. **Check prerequisites** for the chosen phase:
-   - `stack` needs `brief.md` (or a `skipped` discover phase).
+   - `stack` needs `brief.md` and `validation.md` (or those phases `skipped`).
    - `foundation` needs `stack.*`.
    - `quality` needs `source-control`.
-   - `release` and `distribution` need the Apple and Google accounts. Ask whether
-     they are approved.
-   - `monetize` with IAP or subscriptions needs signed agreements and banking in both
-     store consoles.
+   - `release` needs the Apple and Google developer accounts. Ask if they're approved.
+   - `operate` needs a build pipeline (`release`), so the gates can be tested on a
+     TestFlight / Play internal build.
+   - `monetize` with IAP or subscriptions needs paid-apps agreements, tax and
+     banking completed in both store consoles.
+   - `distribution` needs `operate` and `monetize` done. The first store build must
+     carry crash reporting and the forced-update gate, and review needs the
+     legal pages, the data inventory and working purchases.
 5. **Report** in this shape, no longer:
 
    ```
@@ -66,28 +79,34 @@ If `.product/profile.yaml` is missing, run the `start` skill instead.
    ```
 
 6. Ask: "Start `<skill>` now?" On yes, follow that skill's `SKILL.md`. If the
-   skill is not installed, say so and name the install command from the
+   skill isn't installed, say so and point to the install section of the
    Shipwright README.
 
-## Phase → skills
+## Phase → skills (contract order)
 
 | Phase | Skills, in order |
 |---|---|
 | discover | `market-research` |
 | validate | `validate-idea` |
-| stack | `stack-advisor` (writes ADRs with `decision-record`) |
+| stack | `stack-advisor` (records ADRs with `decision-record`) |
 | foundation | `scaffold-project`, `environments` |
 | source-control | `git-strategy`, `issue-workflow` |
 | quality | `testing-strategy`, `ci-pipeline` |
 | release | `release-flow`, `release-build` |
-| distribution | `store-submission` |
 | operate | `observability`, `feature-flags`, `incident-runbook` |
-| admin | `admin-dashboard` |
 | monetize | `monetization`, `compliance` |
+| distribution | `store-submission` |
+| admin | `admin-dashboard` (optional) |
 | grow | `launch-and-growth` |
 
 Ongoing work after setup: `work-item` (implement one ticket the agreed way),
 `decision-record` (any lasting choice), `release-flow` (every release).
+
+## Confirm before
+
+- Changing any `phases.*` value (step 2 reset, or marking a phase `skipped`).
+- Starting the next skill. The user says yes first (step 6). That skill's own
+  Confirm-before rules then apply.
 
 ## Done when
 
@@ -97,3 +116,7 @@ The user has a clear next step and either started it or said not now.
 
 Append a `status.md` entry only if you changed a phase or the user made a
 decision. Pure status checks leave no trace.
+
+## Next
+
+The skill chosen in step 3, once the user agrees.

@@ -152,5 +152,7 @@ Ask in one message:
 
 ## Next
 
-`release-flow` for QA and promotion, then `store-submission` for review, listings
-and production rollout.
+`release-flow` for QA and promotion. Before the first production release: the
+operate phase (`observability`, `feature-flags`, `incident-runbook`), then
+`monetization` and `compliance`, then `store-submission` for review, listings and
+production rollout.

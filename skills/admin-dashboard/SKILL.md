@@ -72,7 +72,12 @@ Ask in one message:
    ```
 
    Use `--no-tailwind` if the user doesn't want Tailwind. If the CLI still
-   prompts, answer to match these flags. Then install
+   prompts, answer to match these flags. Then pin the toolchain so CI runs what
+   your laptop runs (the `ci-pipeline` admin job reads both):
+   `node --version | sed 's/^v//; s/\..*//' > admin/.nvmrc` (the Node major, or
+   the major your host deploys on) and, in `admin/`,
+   `pnpm pkg set packageManager="pnpm@$(pnpm --version)"`. Commit
+   `admin/pnpm-lock.yaml`. Then install
    `zod` and `server-only`. `server-only` makes the build fail if a server
    module is imported into client code, which is the cheapest guard against
    leaking credentials.
@@ -184,5 +189,6 @@ Ask in one message:
 
 ## Next
 
-`monetization` and `compliance` (phase `monetize`). The admin console is where
-entitlement lookups and data-deletion requests get handled later.
+`launch-and-growth` (phase `grow`). The admin console is where entitlement
+lookups (`monetization`) and data-deletion requests (`compliance`) get handled;
+add those modules if those skills ran before this one.

@@ -1,7 +1,7 @@
 # Label scheme
 
-Four families. Every triaged issue has exactly one `type:*`, one priority, at
-least one `area:*` and one `status:*`.
+Four families, plus one standalone label. Every triaged issue has exactly one
+`type:*`, one priority, at least one `area:*` and one `status:*`.
 
 | Family | Labels | Set by |
 |---|---|---|
@@ -9,6 +9,7 @@ least one `area:*` and one `status:*`.
 | Priority | `p0`, `p1`, `p2`, `p3` | triage |
 | Area | `area:<name>`, from the user's chosen areas | triage (the form's Area dropdown is a hint; dropdown answers don't apply labels) |
 | Status | `status:needs-triage` → `ready` → `in-progress` → `in-review` → `verified` (plus `blocked`, `qa-failed`) | the person or agent moving the work |
+| Flaky | `flaky-test` (with `type:chore` or `type:bug`) | whoever sees a test pass and fail on the same code; CI reruns that "fix" it hide real races |
 
 ## Priority meanings
 
@@ -27,8 +28,10 @@ don't set `p0`/`p1` themselves.
 - New issues arrive as `status:needs-triage`.
 - Triage (the owner, or a rotating person on a team) adds priority, area and
   acceptance criteria, then moves the issue to `status:ready`.
-- Only `status:ready` issues are picked up. An issue without acceptance criteria
-  isn't ready, because nobody can verify it.
+- **Only if the user chose "require an issue for every PR":** only `status:ready`
+  issues are picked up. An issue without acceptance criteria isn't ready, because
+  nobody can verify it. If the user made issues optional, write that instead;
+  `status:ready` is then a hint, not a gate.
 
 ## Closing
 

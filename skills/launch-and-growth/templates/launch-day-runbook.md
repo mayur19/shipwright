@@ -1,25 +1,36 @@
-# Runbook: launch day
+<!-- Append this section to .product/runbooks/launch-day.md (owned by the
+incident-runbook skill). On a re-run, replace only this "## Growth" section;
+never edit the operational sections above it. -->
 
-- Date: <YYYY-MM-DD> · On duty: <names, hours> · Comms channel: <where the team talks>
+## Growth
 
-## Before going public
+Owner: <name> · Launch channels: <communities, Product Hunt, press> · Comms channel: <where the team talks>
 
-1. Store builds: approved and released (or scheduled) in every launch market.
-2. Production backend healthy; budget alerts set; kill switches reachable in the admin console / flag tool.
-3. Landing page and deep links pass checks.
+### Before going public (growth side)
 
-## Watch (every 2–3 hours on day 1, then daily for a week)
+- [ ] Landing page live; deep links pass `check-deep-links.sh`
+- [ ] Store listings final in every launch locale (`docs/growth/aso.md`)
+- [ ] Waitlist email, community posts and Product Hunt copy drafted and approved
+      (`docs/growth/launch-checklist.md`); each post checked against that community's rules
+- [ ] UTM-tagged link per channel
+
+### Posting schedule
+
+| When (UTC) | Channel | What | Who | Posted |
+|---|---|---|---|---|
+| <time> | <waitlist email> | <draft link> | <name> | [ ] |
+| <time> | <community> | <draft link> | <name> | [ ] |
+
+### Watch (growth signals; operational signals are in the sections above)
 
 | Signal | Where | Act if |
 |---|---|---|
-| Crash-free users | crash dashboard | drops below <target>: see incident runbook |
-| Sign-up / auth errors | backend logs | any spike |
-| Purchase verification failures | server logs | any failure: check store status, secrets |
-| Store reviews | both consoles | reply within a day |
+| Store reviews | both consoles | reply within a day; a 1-star wave is a rollback trigger above |
+| Comments on launch posts | each channel | reply within a few hours, honestly |
+| Landing → store click rate | analytics (UTM) | a channel sends traffic that doesn't click: fix the message, not the channel |
 | Support inbox | <tool> | reply within <n> hours |
-| Costs | cloud billing | spend faster than expected |
 
-## If something breaks
+### If something breaks
 
-Follow `.product/runbooks/` incident runbook: flip the kill switch first, then
-investigate. Post a short honest update where you announced the launch if users are affected.
+Follow the rollback triggers and levers above (incident-runbook). Then post a
+short, honest update where you announced the launch if users are affected.

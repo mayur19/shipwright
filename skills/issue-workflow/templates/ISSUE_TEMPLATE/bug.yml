@@ -95,11 +95,16 @@ body:
         - Sometimes
         - Once
   - type: textarea
-    id: evidence
+    id: logs
     attributes:
-      label: Screenshots, recordings or logs
-      description: Drag files here. Paste logs as text; they will be formatted as code.
+      label: Logs or error output
+      description: Paste logs as text; they will be formatted as code. Remove tokens and personal data.
       render: text
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots or recordings
+      description: Drag images or videos here.
   - type: textarea
     id: acceptance
     attributes:

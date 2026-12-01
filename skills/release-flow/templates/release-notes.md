@@ -21,7 +21,7 @@ and Play Console; write the source language first, then translations.
 
 - Deployed to production before the app: <yes/no, revision/version, date>
 - Compatibility: <which app builds were checked against the new backend>
-- `min_supported_build`: <unchanged / raised from X to Y on DATE>
+- `ios_min_supported_build` / `android_min_supported_build`: <unchanged / raised from X to Y on DATE>
 
 ## Rollout
 

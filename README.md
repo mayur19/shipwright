@@ -86,12 +86,12 @@ Codex and Antigravity mid-project and pick up where you left off.
 | Stack | `stack-advisor`, `decision-record` | Stack recommended for your idea and team; decisions recorded as ADRs |
 | Foundation | `scaffold-project`, `environments` | Project scaffold; dev/staging/prod with separate backends and app IDs |
 | Source control | `git-strategy`, `issue-workflow` | Repo, branching, protection *as you choose*, issue forms, PR template |
-| Quality | `testing-strategy`, `ci-pipeline` | Test strategy; GitHub Actions with one required check |
+| Quality | `testing-strategy`, `ci-pipeline` | Test strategy; GitHub Actions with one aggregate check (required only if you choose) |
 | Release | `release-flow`, `release-build` | Release candidates, QA, versioning, hotfixes; signed builds to TestFlight and Play |
-| Distribution | `store-submission` | Listings, privacy declarations, review prep, rejection playbook |
 | Operate | `observability`, `feature-flags`, `incident-runbook` | Crashes and analytics, kill switches and forced update, runbooks |
-| Admin | `admin-dashboard` | Optional Next.js console for content, users and config |
 | Monetize | `monetization`, `compliance` | IAP/subscriptions/ads done right; privacy, deletion, legal pages |
+| Distribution | `store-submission` | Listings, privacy declarations, review prep, rejection playbook |
+| Admin | `admin-dashboard` | Optional Next.js console for content, users and config |
 | Grow | `launch-and-growth` | Landing page, deep links, ASO, launch checklist, funnel review |
 | Ongoing | `work-item` | Implement one ticket the agreed way, test first |
 

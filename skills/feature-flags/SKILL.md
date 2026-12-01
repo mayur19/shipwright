@@ -148,4 +148,6 @@ Ask once, together:
 
 ## Next
 
-`incident-runbook` (the levers it lists are the switches built here), `admin-dashboard`.
+`incident-runbook` (the levers it lists are the switches built here), then the
+monetize phase (`monetization`, `compliance`). `admin-dashboard` (optional, later)
+can edit flags without the backend console.

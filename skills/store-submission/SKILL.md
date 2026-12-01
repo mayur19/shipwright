@@ -20,10 +20,11 @@ submits with a gradual rollout.
 
 - Reads: `profile.yaml` (`product.*`, `stack.*`, `ids.*`, `monetization.model`,
   `environments`), `.product/brief.md` (positioning, keywords, competitors),
-  `.product/validation.md` (core loop, monetization), `.product/status.md`.
+  `.product/validation.md` (core loop, monetization), `.product/status.md`,
+  `docs/legal/data-inventory.md` and `docs/legal/store-declarations.md` (owned by
+  `compliance`: the single source for SDKs, data collected and privacy answers).
 - Writes, in the user's repo:
   - `store/listing.md` (master copy for both stores, from [templates/listing.md](templates/listing.md))
-  - `store/sdk-inventory.md` (from [templates/sdk-inventory.md](templates/sdk-inventory.md))
   - `store/review-notes.md` (from [templates/review-notes.md](templates/review-notes.md))
   - `store/submission-checklist.md` (from [templates/submission-checklist.md](templates/submission-checklist.md))
   - the automation metadata folders if the user opts in (see step 9)
@@ -32,9 +33,16 @@ submits with a gradual rollout.
 ## Before you start
 
 - If `.product/profile.yaml` is missing, tell the user to run the `start` skill.
-- `phases.release` should be `done`: a signed build has reached TestFlight and Play
-  internal testing. If not, run `release-flow` / `release-build` first. You can
-  still draft listings and privacy answers in parallel.
+- Distribution comes after release, operate and monetize. `phases.release`
+  should be `done` (a signed build reached TestFlight and Play internal testing),
+  and `phases.operate` and `phases.monetize` `done` or `skipped`: crash reporting,
+  the kill switch and the update gate ship in the reviewed build, and the paywall
+  and legal pages must work for review. If one isn't, say which and route to it
+  (`release-flow`/`release-build`, `observability`/`feature-flags`/`incident-runbook`,
+  `monetization`/`compliance`). You can still draft listings in parallel.
+- `docs/legal/data-inventory.md` must exist and be current. If `compliance` hasn't
+  run, run its data-inventory step (step 1) first; this skill keeps no inventory
+  of its own.
 - `ids.ios_bundle_id` and `ids.android_package` must be set (owned by `environments`).
 - If `monetization.model` is `iap`, `subscription` or `hybrid`, the products must
   already exist in both consoles and be verified server-side (the `monetization`
@@ -49,9 +57,13 @@ submits with a gradual rollout.
 
 Ask once, together:
 
-1. **Markets and languages for the listing.** Default: the languages in
-   `product.markets`, with the primary language written first and others
-   translated by a fluent human. Machine-translated listings read badly and cost installs.
+1. **Listing languages.** `product.markets` lists countries, not languages.
+   Derive candidate store locales from them (e.g. `KR` → `ko`, `BR` → `pt-BR`,
+   `CA` → `en-CA` + `fr-CA`; `global` → the source language plus the top
+   markets in the brief), check them against each store's supported locale list,
+   and ask the user to confirm. Default: the primary language written first,
+   others translated by a fluent human. Machine-translated listings read badly
+   and cost installs.
 2. **Release style.** Default: App Store phased release on, and a Play staged
    rollout starting small (for example 5–10%) and widening every day or two if
    crash and review signals are clean. Why: a bad build then reaches only a few users.
@@ -78,15 +90,14 @@ Ask once, together:
    minimum SDK / Xcode requirement for uploads, the privacy-manifest and
    required-reason API rules, and the Play closed-testing rule if it applies.
    Never rely on remembered values; these change every year.
-2. **Inventory the SDKs** before touching any privacy form. Follow
+2. **Read the data inventory** (`docs/legal/data-inventory.md`, owned by
+   `compliance`) before touching any privacy form. Check it's current per
    [references/privacy-declarations.md](references/privacy-declarations.md):
-   list every dependency that ships in the binary (ads, analytics, crash,
-   auth, payments, push, attribution) from the lockfiles, and for each one record what
-   data it collects, why, whether it's linked to the user, and whether it's used
-   for tracking, citing that SDK's own privacy or data-disclosure page. Write
-   `store/sdk-inventory.md`. The app's own collection goes in the same table.
+   every runtime dependency in today's lockfiles has a row. If one is missing,
+   update the inventory through `compliance` (its step 1), not a copy here.
 3. **Fill the privacy declarations from the inventory:** Apple App Privacy and the
-   Play Data safety form. Every row in the inventory maps to an answer. If an SDK
+   Play Data safety form, starting from `docs/legal/store-declarations.md` if
+   `compliance` drafted it. Every row in the inventory maps to an answer. If an SDK
    is used for tracking (cross-app or cross-site advertising, data brokers), the
    app needs App Tracking Transparency on iOS. If nothing tracks, don't show the
    ATT prompt at all. Prepare the answers as text in the checklist; the user pastes
@@ -151,6 +162,7 @@ Ask once, together:
 ## Confirm before
 
 - Every upload of a build, metadata push or screenshot upload to either console.
+- Running `compliance`'s inventory step here, if it changes `docs/legal/`.
 - Every "Submit for review" / "Send for review", and every release to production.
 - Each rollout increase, pause/halt or full release.
 - Changing pricing, availability (countries) or the Play account/app settings.
@@ -159,11 +171,11 @@ Ask once, together:
 
 ## Done when
 
-- `store/listing.md`, `store/sdk-inventory.md`, `store/review-notes.md` and
+- `store/listing.md`, `store/review-notes.md` and
   `store/submission-checklist.md` exist; every requirement in the checklist has a
   source URL and a check date.
-- Every SDK in the lockfiles appears in the inventory, and the privacy answers
-  match it row by row.
+- Every SDK in the lockfiles appears in `docs/legal/data-inventory.md`, and the
+  privacy answers match it row by row.
 - On a release build: account deletion works, legal links open, the paywall shows
   real products with terms, and ATT appears only if the inventory says the app tracks.
 - Both stores show the version as submitted ("Waiting for Review" / "In review"),
@@ -180,5 +192,5 @@ Ask once, together:
 
 ## Next
 
-`observability` (watch the rollout), `feature-flags`, `incident-runbook`, then
-`launch-and-growth`.
+`admin-dashboard` (optional) or `launch-and-growth`. Watch the rollout with the
+`observability` dashboards and `incident-runbook`.

@@ -49,7 +49,7 @@ Only when unclear. Otherwise proceed:
 
 ## Steps
 
-1. **Claim it.** Comment on the issue that work has started and set
+1. **Claim it** (after the user confirms). Comment on the issue that work has started and set
    `status:in-progress` (if the repo uses status labels).
 2. **Branch** from the latest integration branch in `workflow.md` (`main` for trunk,
    `dev` for promotion):
@@ -107,6 +107,9 @@ Only when unclear. Otherwise proceed:
 ## Confirm before
 
 - Pushing the branch and opening the PR.
+- Posting comments on the issue or PR, including the step 1 claim comment
+  (one yes for the claim is enough; review replies follow the user's go-ahead
+  for the PR).
 - Creating new issues for findings, or editing the issue's acceptance criteria.
 - Any change outside the issue's scope, any new dependency, any migration or
   change to security rules or policies.

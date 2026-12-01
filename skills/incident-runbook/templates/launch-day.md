@@ -60,3 +60,5 @@ Go only if all are true:
 - [ ] Widen rollout per plan when signals are clean (Confirm-before each step)
 - [ ] Day-7 review against `validation.md` success criteria
 - [ ] Postmortem for any SEV1/SEV2; retro for the launch itself
+
+<!-- launch-and-growth appends a "## Growth" section (channels, posting schedule, growth signals) below. Keep it on re-runs. -->

@@ -168,7 +168,10 @@ jobs:
         working-directory: server
     steps:
       - uses: actions/checkout@v7
-      # Example for a Node/TypeScript server. Swap setup + commands for your server's language.
+      # Example for a Node/TypeScript server on npm. Swap setup + commands for your
+      # server's language and package manager. scaffold-project does not create
+      # server/: write server/.nvmrc with the Node major you deploy on, or point
+      # node-version-file at server/package.json (reads "engines.node").
       - uses: actions/setup-node@v7
         with:
           node-version-file: server/.nvmrc
@@ -191,17 +194,23 @@ jobs:
         working-directory: admin
     steps:
       - uses: actions/checkout@v7
+      # admin-dashboard scaffolds with pnpm and writes admin/.nvmrc. If the admin
+      # uses npm or yarn instead, swap the setup steps and commands to match its lockfile.
+      # pnpm/action-setup reads the pnpm version from package.json "packageManager".
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: admin/package.json
       - uses: actions/setup-node@v7
         with:
           node-version-file: admin/.nvmrc
-          cache: npm
-          cache-dependency-path: admin/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npx tsc --noEmit
-      - run: npm test --if-present
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm run --if-present test
       # Build with placeholder public config only; never real secrets on PRs.
-      - run: npm run build
+      - run: pnpm run build
 
   # The ONE required check. Keep its name stable: branch protection refers to it.
   ci-ok:

@@ -5,8 +5,12 @@
 ```
 idea ─► discover ─► validate ─► stack ─► foundation ─► source-control ─► quality
                                                                            │
-   grow ◄─ monetize ◄─ admin (optional) ◄─ operate ◄─ distribution ◄─ release
+   grow ◄─ admin (optional) ◄─ distribution ◄─ monetize ◄─ operate ◄─ release
 ```
+
+Store submission comes late on purpose. Review needs the legal pages, the data
+inventory and working purchases, and the first store build must already carry
+crash reporting and the forced-update gate.
 
 Each phase is one or more skills. You can run them in order (ask **"what's next?"**)
 or jump to one directly ("set up CI for my app"). A skill that needs an earlier
@@ -26,7 +30,7 @@ in files in your repository:
 | `workflow.md` | `git-strategy` | branching, review policy, environments, release cadence |
 | `status.md` | every skill | dated log: done / next / open |
 | `decisions/` | `decision-record` | ADRs for every lasting choice |
-| `runbooks/` | `incident-runbook` | incident and launch-day runbooks |
+| `runbooks/` | `incident-runbook` (owner), others append | incident, monitoring and launch-day runbooks |
 
 Commit it. It's how a teammate, or a different agent next month, catches up.
 

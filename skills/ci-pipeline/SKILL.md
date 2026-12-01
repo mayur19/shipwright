@@ -47,10 +47,11 @@ Ask in one message:
 1. **When CI runs.** [Recommend: on every PR to the integration branch, plus on
    push to the integration branch (and `staging`/`main` if `workflow.branching` is
    `promotion`), so each promotion starts from a green commit.]
-2. **Make `ci-ok` a required check?** [Default: follow `workflow.md`. If the user
-   chose PRs with protection, require `ci-ok`. If they chose direct pushes or no
-   protection, don't; CI still reports on every commit. Never tighten protection
-   beyond what they chose.]
+2. **Make `ci-ok` a required check?** Don't ask again if `workflow.md` already
+   records the answer (`git-strategy` asks it). If it doesn't, ask [Recommend:
+   **yes** if PRs are required: red code can't land; no if they push directly,
+   where CI still reports on every commit] and record the answer in `workflow.md`.
+   Never tighten protection beyond what they chose.
 3. **iOS on PRs** (only matters for `stack.mobile: native`). [Recommend: run iOS
    tests on macOS only when iOS code changed. For Flutter and Expo, don't use macOS
    runners on PRs at all; the iOS build is compiled at release time by
@@ -64,7 +65,12 @@ Ask in one message:
    - `flutter` → [templates/ci-flutter.yml](templates/ci-flutter.yml), details in [references/flutter.md](references/flutter.md)
    - `expo` → [templates/ci-expo.yml](templates/ci-expo.yml), details in [references/expo.md](references/expo.md)
    - `native` → [templates/ci-native.yml](templates/ci-native.yml), details in [references/native.md](references/native.md)
-2. **Fit it to the repo.** Edit the `paths-filter` filters and `working-directory`
+2. **Fit it to the repo, and match the project's package manager.** Use the
+   lockfile that exists in each folder (`pnpm-lock.yaml` → pnpm,
+   `package-lock.json` → npm, `yarn.lock` → yarn): set the setup action's `cache`,
+   `cache-dependency-path` and install/run commands to that manager. The admin job
+   ships for pnpm (what `admin-dashboard` scaffolds) and reads `admin/.nvmrc`.
+   Edit the `paths-filter` filters and `working-directory`
    values to the real layout (root app or `app/`, `packages/`, `server/`,
    `supabase/`, `admin/`). Keep the backend job for `stack.backend` and delete the
    other two, following [references/backends.md](references/backends.md). Delete the
@@ -97,12 +103,22 @@ Ask in one message:
 8. **Push a branch and open a PR** (after the user confirms) to prove the
    workflow: `ci-ok` passes; a docs-only change skips the components and still
    passes; a draft PR fails `ci-ok` with the "mark ready for review" message.
-9. **Required check (if the user chose it).** Preview, then apply, with
-   [scripts/require-ci-ok.sh](scripts/require-ci-ok.sh): it creates a repository
-   ruleset that requires `ci-ok` on the chosen branches. Run without `--apply`
-   first to show the JSON. The check name must have reported at least once (step 8)
-   before you require it. If the account's plan doesn't support rulesets on a
-   private repo, the API returns an error; tell the user and record it.
+9. **Required check (only if `workflow.md` records that the user chose one).**
+   `git-strategy` owns the rulesets; this step only re-runs its script with the
+   status-check ruleset added. Use the exact flags recorded in `workflow.md`, plus
+   `--with-status-check`; run with `--dry-run` first and show the JSON:
+   ```bash
+   scripts/apply-rulesets.sh --repo <owner/name> --model <trunk|promotion> \
+     --require-pr <...> --approvals <N> --bypass-user <...> --merge-methods <...> \
+     --dismiss-stale <...> [--restrict-promotion <...>] --with-status-check --dry-run
+   ```
+   Then re-run without `--dry-run` after the user confirms. `ci-ok` must have
+   reported at least once (step 8) before you require it. If `scripts/apply-rulesets.sh`
+   is missing because `git-strategy` didn't run, run `git-strategy` (it asks the
+   policy and installs the script with its ruleset JSON); don't write a separate
+   protection script here. If the plan doesn't support rulesets on a private repo,
+   the API returns an error; tell the user and record it. Update the "Required
+   check" row in `workflow.md` with the date applied.
 10. **CI on promotion.** If CI runs only on PRs and the user promotes by
     fast-forward, the `push` trigger on the promotion branches gives each promoted
     commit a run. `release-flow` checks it is green before promoting further.
@@ -114,7 +130,7 @@ Ask in one message:
 ## Confirm before
 
 - Pushing the branch and opening the PR that adds the workflow.
-- Creating or changing a ruleset / branch protection (`require-ci-ok.sh --apply`).
+- Creating or changing a ruleset / branch protection (`apply-rulesets.sh --with-status-check`).
 - Adding any secret to the repository or an environment.
 - Enabling larger or paid runners, or macOS jobs on every PR.
 
@@ -124,8 +140,8 @@ Ask in one message:
   touched components ran their analyze/lint/typecheck and tests, and untouched
   components were skipped.
 - A draft PR shows `ci-ok` failed with the draft message (or the user waived this check).
-- If the user chose it, `ci-ok` is a required check on the chosen branches (verify
-  with `gh api repos/<owner>/<repo>/rulesets`).
+- If the user chose it, `ci-ok` is a required check on the protected branches
+  (verify with `gh api repos/<owner>/<repo>/rules/branches/<branch>`).
 - No secret appears in the workflow; top-level permissions are read-only.
 
 ## Record

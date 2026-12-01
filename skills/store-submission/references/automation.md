@@ -46,5 +46,5 @@ what changed, and both stores stay in sync. Verify each command with the tool's
 
 Apple App Privacy answers, most Play App content declarations (Data safety,
 content rating questionnaire, target audience) and agreements/tax/banking are
-filled in the consoles. Keep the answers as text in `store/sdk-inventory.md` and
-`store/submission-checklist.md` so they are versioned anyway.
+filled in the consoles. Keep the answers as text in `docs/legal/store-declarations.md`
+(from `compliance`) and `store/submission-checklist.md` so they are versioned anyway.

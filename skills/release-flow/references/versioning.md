@@ -18,8 +18,10 @@ Rules:
   shared counter for both platforms; it is simpler to reason about.
 - The marketing version only goes up. PATCH for candidates and fixes, MINOR for a
   release with new features, MAJOR rarely (a redesign or breaking change).
-- The bump happens in a PR to the integration branch (or the hotfix PR), so the
-  version lives in git and every build from that commit carries it.
+- The bump is a commit on the integration branch, so the version lives in git and
+  every build from that commit carries it. If `workflow.require_pr` is `true`, it
+  goes through a PR (or rides in the hotfix PR). If it is `false`, commit it
+  directly to the integration branch after the user confirms the push.
 
 ## Where the numbers live
 

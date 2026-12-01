@@ -16,12 +16,12 @@ before editing the JSON. Rule types used here: `deletion`, `non_fast_forward`,
 
 | File | Model | What it does |
 |---|---|---|
-| `trunk-main.json` | trunk | `main`: no deletion, no force-push, PR required with N approvals, squash only |
-| `trunk-required-checks.json` | trunk | `main`: `ci-ok` must pass (applied with `--with-status-check`) |
-| `promotion-dev.json` | promotion | `dev`: no deletion, no force-push, PR required with N approvals, squash only |
+| `trunk-main.json` | trunk | `main`: no deletion, no force-push, PR required with N approvals, the chosen merge methods and dismiss-stale setting |
+| `trunk-required-checks.json` | trunk | `main`: `ci-ok` must pass (only if the user chose a required check; `--with-status-check`) |
+| `promotion-dev.json` | promotion | `dev`: no deletion, no force-push, PR required with N approvals, the chosen merge methods and dismiss-stale setting |
 | `promotion-release-branches.json` | promotion | `staging`, `main`: no deletion, no force-push; no bypass at all |
-| `promotion-release-push.json` | promotion | `staging`, `main`: only the promoter may push (`update` rule + bypass) |
-| `promotion-required-checks.json` | promotion | `dev`, `staging`, `main`: `ci-ok` must pass, no bypass |
+| `promotion-release-push.json` | promotion | `staging`, `main`: only the promoter may push (`update` rule + bypass); applied only with `--restrict-promotion true` |
+| `promotion-required-checks.json` | promotion | `dev`, `staging`, `main`: `ci-ok` must pass, no bypass (only if the user chose a required check) |
 
 Required checks are a separate ruleset with **no** bypass actors, because a bypass
 actor bypasses every rule in its ruleset. Kept separate, even the promoter can
@@ -30,6 +30,19 @@ direct pushes too: the commit must already have passing checks from another bran
 
 If the user said "no PRs required", the script drops the `pull_request` rule but
 keeps deletion and force-push protection. Those protect history and cost nothing.
+
+Policy placeholders (`__MERGE_METHODS__`, `__DISMISS_STALE__`,
+`__REQUIRED_APPROVALS__`) are filled only from the script's flags, so the JSON
+never carries a policy the user didn't choose. The script fails if a placeholder
+is left unrendered.
+
+## Verifying
+
+- `scripts/apply-rulesets.sh ... --dry-run` prints the exact JSON it would send,
+  and whether each ruleset would be created or updated.
+- `gh api repos/<owner>/<repo>/rules/branches/<branch>` (REST "Get rules for a
+  branch") lists the rules in force on one branch, from every ruleset. Use it
+  instead of test pushes.
 
 ## Gotchas
 

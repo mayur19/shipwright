@@ -20,7 +20,7 @@ working for users, and is it costing what we expect.
 
 - Reads: `profile.yaml` (`stack.*`, `environments`, `ids.*`, `product.markets`,
   `monetization.model`), `.product/validation.md` (core loop, success and kill
-  criteria), `.product/stack.md`, `store/sdk-inventory.md` if present.
+  criteria), `.product/stack.md`, `docs/legal/data-inventory.md` if present.
 - Writes, in the user's repo:
   - crash and analytics wiring in the app; structured logging in server code
   - `docs/tracking-plan.md` (from [templates/tracking-plan.md](templates/tracking-plan.md))
@@ -122,8 +122,10 @@ Ask once, together:
 10. **Write `.product/runbooks/monitoring.md`**: every alert (what, threshold,
     channel, first response), every dashboard link, who watches what during launch
     week. `incident-runbook` builds on this file.
-11. **Update `store/sdk-inventory.md`** (if present) with the crash and
-    analytics SDKs and the data they collect, so store privacy answers stay true.
+11. **Update `docs/legal/data-inventory.md`** (owned by `compliance`; if present)
+    with the crash and analytics SDKs and the data they collect, so store privacy
+    answers stay true. If it doesn't exist yet, note in `status.md` that
+    `compliance` must include them.
 
 ## Confirm before
 

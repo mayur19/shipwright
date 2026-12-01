@@ -24,8 +24,9 @@ weeks later against the kill line set in `validation.md`.
   drafts from `store-submission`.
 - Writes in the user's repo: a `web/` (or chosen) landing site, the
   `.well-known/` files, `docs/growth/aso.md`, `docs/growth/launch-checklist.md`,
-  `docs/growth/funnel-review-<date>.md`, the rating-prompt code,
-  and `.product/runbooks/launch-day.md`.
+  `docs/growth/funnel-review-<date>.md`, the rating-prompt code, and a
+  `## Growth` section appended to `.product/runbooks/launch-day.md` (that file is
+  owned by `incident-runbook`; this skill never rewrites the rest of it).
 - Owns keys: `phases.grow`.
 
 ## Before you start
@@ -49,9 +50,12 @@ weeks later against the kill line set in `validation.md`.
 2. **Pre-launch waitlist?** Recommended: yes, if launch is more than 2 weeks
    away. An email list is the only launch audience you own. Which email tool
    (check pricing; a free tier usually suffices)?
-3. **Markets and languages for store listings:** default to
-   `product.markets`. Recommended: localize the listing (not necessarily
-   the app) for the top non-English markets in the brief.
+3. **Listing languages:** `product.markets` holds countries, not languages.
+   Derive candidate store locales from them (e.g. `KR` → `ko`, `BR` → `pt-BR`,
+   `CA` → `en-CA` + `fr-CA`; `global` → the source language plus the top markets
+   in the brief) and ask the user to confirm the list. Check each store's
+   supported locale codes. Recommended: localize the listing (not necessarily the
+   app) for the top non-English markets in the brief.
 4. **Launch channels:** which communities the user actually belongs to (from the
    brief), Product Hunt yes/no, press outreach yes/no. Recommended: 2–3
    communities where they're already a real member. Cold-posting everywhere gets
@@ -101,9 +105,13 @@ weeks later against the kill line set in `validation.md`.
    per-community post drafts (each checked against that community's
    self-promotion rules, read live), Product Hunt plan (check its current rules),
    press kit page (icon, screenshots, one-liner, founder contact, fact sheet), and
-   launch-day monitoring (crash dashboard, reviews, support inbox). Write
-   `.product/runbooks/launch-day.md` from
-   [templates/launch-day-runbook.md](templates/launch-day-runbook.md).
+   launch-day monitoring (crash dashboard, reviews, support inbox). Then
+   **append** the `## Growth` section from
+   [templates/launch-day-runbook.md](templates/launch-day-runbook.md) to
+   `.product/runbooks/launch-day.md`. That file belongs to `incident-runbook`
+   (go/no-go, rollback triggers, levers); if it doesn't exist yet, run
+   `incident-runbook` first rather than creating it here. On a re-run, replace
+   only the `## Growth` section.
 8. **Analytics funnel:** confirm the events exist for: landing visit → store
    click → install → sign-up → first core-loop completion → D1/D7 return →
    paywall view → purchase. Add any missing ones (in a ticket if the
@@ -128,6 +136,7 @@ customer.
 - Changing live store listings, starting store A/B tests, or submitting new
   screenshots or metadata.
 - Sending the waitlist email or any email to users.
+- Creating issues (e.g. for missing analytics events).
 - Every public post: each community post, the Product Hunt launch, press emails,
   social posts. Show the final text first.
 - Pushing this work to the remote.
@@ -145,6 +154,8 @@ customer.
   current character limits, a screenshot plan, and one A/B test defined.
 - The rating prompt fires only at the chosen moment (shown in a test or log).
 - The launch checklist is complete, or each open item has an owner and date.
+- `.product/runbooks/launch-day.md` has a `## Growth` section and its other
+  sections are unchanged.
 - The funnel review is scheduled (date in `status.md`), or done and written up.
 
 ## Record

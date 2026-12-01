@@ -22,25 +22,25 @@ review delays). The backend serves **all of them at once**.
 
 ## The minimum-supported-build gate
 
-A server-controlled value the app checks at start-up (and on resume):
+The `feature-flags` skill owns the gate: the config keys, the compiled-in
+defaults, the forced and soft update screens and how to test them. This skill
+only decides *when* to move it. Use the same key names `feature-flags` set up
+(see the project's `docs/flags.md`):
 
-```
-min_supported_build: <integer build number>   # per platform if they differ
-update_url_ios / update_url_android           # store links
-```
+| Key | Meaning |
+|---|---|
+| `ios_min_supported_build` / `android_min_supported_build` | builds below this see the blocking "Update required" screen |
+| `ios_latest_build` / `android_latest_build` | builds below this see a dismissible update prompt |
 
-- If the installed build number is lower, the app shows a blocking "Update
-  required" screen with a button to the store page. Optionally a softer
-  `recommended_build` shows a dismissible prompt.
-- Store the value where the app already reads remote config (Firebase Remote
-  Config, a Supabase table, or a public config endpoint on the custom server),
-  with a safe default compiled in so the app works offline or if the fetch fails.
-- **It must ship in the very first production build.** You can only gate builds
-  that contain the check.
+- If the app has no gate yet, run `feature-flags` (or ticket it). **It must ship
+  in the very first production build.** You can only gate builds that contain
+  the check.
 - Server endpoints can enforce the same rule by reading a build-number header the
   app sends and rejecting below-minimum builds with a clear error.
-- Raising the gate is a production change: confirm with the user, and do it only
-  after the replacement build is live in both stores (approved and rolled out).
+- Raise `*_latest_build` only after the new build is live in that store; raise
+  `*_min_supported_build` only after the replacement build is live in both stores
+  (approved and rolled out), and only with the user's confirmation. It locks out
+  everyone below it.
 
 ## Pre-promotion compatibility check
 
@@ -48,4 +48,5 @@ Before promoting a release with backend changes, answer in the release record:
 
 - Which app builds are in use? (store consoles / analytics: versions with real sessions)
 - Does each of them still work against the new backend? How was it checked?
-- Does the release raise `min_supported_build`? If yes, is the replacement live?
+- Does the release raise `ios_min_supported_build` / `android_min_supported_build`?
+  If yes, is the replacement live in that store?

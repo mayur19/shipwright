@@ -30,8 +30,8 @@
 
 ## Consoles
 
-- [ ] App Privacy answers match `sdk-inventory.md`
-- [ ] Data safety answers match `sdk-inventory.md`
+- [ ] App Privacy answers match `docs/legal/data-inventory.md`
+- [ ] Data safety answers match `docs/legal/data-inventory.md`
 - [ ] Age rating + IARC content rating done
 - [ ] Target audience, ads declaration, app access done (Play)
 - [ ] Agreements, tax and banking complete (needed for paid apps / IAP)

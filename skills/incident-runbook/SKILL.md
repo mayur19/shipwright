@@ -24,7 +24,9 @@ restored is only a hope, so this skill also runs a real restore drill.
   - `incident-response.md` (severity, levers, roles; from [templates/incident-response.md](templates/incident-response.md))
   - `comms.md` (from [templates/comms.md](templates/comms.md))
   - `postmortem-template.md` (from [templates/postmortem.md](templates/postmortem.md))
-  - `launch-day.md` (from [templates/launch-day.md](templates/launch-day.md))
+  - `launch-day.md` (from [templates/launch-day.md](templates/launch-day.md)).
+    This skill owns the file; `launch-and-growth` appends a `## Growth` section
+    to it. On a re-run, keep that section as it is.
   - `backup-restore.md` (plan + drill log; from [templates/backup-restore.md](templates/backup-restore.md))
   - `secrets.md` (inventory and rotation steps, **no secret values**; from [templates/secrets.md](templates/secrets.md))
 - Owns keys: `phases.operate` (shared with `observability` and `feature-flags`).
@@ -118,6 +120,7 @@ Ask once, together:
   target must not be production. Deleting the drill copy afterwards.
 - Pulling any lever in production during a dry run (don't; use staging).
 - Rotating or revoking any key or secret (it breaks whatever still uses the old one).
+- Creating issues (postmortem actions, the next restore drill, "not built yet" levers).
 - Posting publicly, replying to reviews, or emailing users.
 - Requesting expedited review or removing the app from sale.
 
@@ -144,5 +147,6 @@ Ask once, together:
 
 ## Next
 
-`admin-dashboard` (if not done), `monetization`, `launch-and-growth`. Re-run this
-skill before each major launch and after every SEV1.
+`monetization` and `compliance` (phase `monetize`), then `store-submission`
+(phase `distribution`). Re-run this skill before each major launch and after
+every SEV1.

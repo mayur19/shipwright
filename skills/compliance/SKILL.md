@@ -25,7 +25,8 @@ qualified lawyer in their jurisdiction review it before relying on it.
 - Reads: `profile.yaml` (`product.*`, `product.markets`, `stack.*`,
   `monetization.model`, `environments`), `.product/brief.md` (audience),
   `.product/validation.md`, dependency manifests in the app and backend.
-- Writes in the user's repo: `docs/legal/data-inventory.md`,
+- Writes in the user's repo: `docs/legal/data-inventory.md` (the single SDK and
+  data inventory; `store-submission` and `observability` read it, none keeps a copy),
   `docs/legal/privacy-policy.md`, `docs/legal/terms.md`,
   `docs/legal/store-declarations.md`, `docs/legal/requests-runbook.md`, the
   deletion and export code, and a web deletion page.
@@ -133,6 +134,7 @@ qualified lawyer in their jurisdiction review it before relying on it.
 - Deploying deletion or export code to staging and prod, and running any
   deletion against real user data.
 - Sending any email to users (e.g. a policy-change notice).
+- Creating issues (accessibility items and other follow-ups).
 - Pushing this work to the remote.
 
 ## Done when
@@ -160,4 +162,6 @@ qualified lawyer in their jurisdiction review it before relying on it.
 
 ## Next
 
-`launch-and-growth`. Re-run `compliance` whenever an SDK or data field is added.
+`monetization` if it hasn't run, then `store-submission` (distribution), which
+fills the store forms from this inventory. Re-run `compliance` whenever an SDK or
+data field is added.

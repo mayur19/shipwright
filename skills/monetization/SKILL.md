@@ -167,4 +167,4 @@ Ask in one message, pre-filled from `validation.md`:
 ## Next
 
 `compliance` (privacy labels and data safety must list the purchase and ad
-SDKs added here), then `launch-and-growth`.
+SDKs added here), then `store-submission` (phase `distribution`).
